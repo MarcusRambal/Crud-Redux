@@ -1,38 +1,35 @@
-import { DarkTheme, DefaultTheme, NavigationContainer } from "@react-navigation/native";
-import React from "react";
-import { useColorScheme } from "react-native";
-import { PaperProvider } from "react-native-paper";
+import React from 'react';
+import { NavigationContainer } from '@react-navigation/native';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { Provider as ReduxProvider } from 'react-redux';
+import { Provider as PaperProvider } from 'react-native-paper';
+import { store } from './src/redux/store';
 
+//Screens
+import MainScreen from './src/screen/MainScreen';
+import PersonScreen from './src/features/Person/presentation/screens/PersonScreen';
 
-import HomeScreen from "./src/features/home/HomeScreen";
-import { darkTheme, lightTheme } from "./src/theme/theme";
-
-
+const Stack = createNativeStackNavigator();
 
 export default function App() {
-  const scheme = useColorScheme();
-  const theme = scheme === "dark" ? darkTheme : lightTheme;
-
-  if (__DEV__) console.log("Current theme:", scheme);
-
-  const navigationTheme = {
-    ...(scheme === "dark" ? DarkTheme : DefaultTheme),
-    colors: {
-      ...(scheme === "dark" ? DarkTheme.colors : DefaultTheme.colors),
-      background: theme.colors.background,
-      card: theme.colors.surface,
-      text: theme.colors.onSurface,
-      border: theme.colors.outline,
-      primary: theme.colors.primary,
-      notification: theme.colors.error,
-    },
-  };
-
   return (
-    <PaperProvider theme={theme}>
-      <NavigationContainer theme={navigationTheme}>
-        <HomeScreen />
-      </NavigationContainer>
-    </PaperProvider>
+    <ReduxProvider store={store}>
+      <PaperProvider>
+        <NavigationContainer>
+          <Stack.Navigator initialRouteName="Main">
+            <Stack.Screen 
+              name="Main" 
+              component={MainScreen} 
+              options={{ title: 'Inicio / Dashboard' }} 
+            />
+            <Stack.Screen 
+              name="PersonScreen" 
+              component={PersonScreen} 
+              options={{ title: 'Gestión de Personas' }} 
+            />
+          </Stack.Navigator>
+        </NavigationContainer>
+      </PaperProvider>
+    </ReduxProvider>
   );
 }
